@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'sku',
@@ -142,6 +144,32 @@ class Product extends Model
         );
     }
 
+    /**
+     * Whether the last unit has gone.
+     */
+    protected function isOutOfStock(): Attribute
+    {
+        return Attribute::get(
+            fn (): bool => $this->stock_quantity <= 0
+        );
+    }
+
+    /**
+     * The public URL of the product photo, or null when it has none.
+     *
+     * The file itself lives on the "public" disk (storage/app/public/products)
+     * and is served through the storage symlink, so nothing is ever written
+     * into the web root by hand.
+     */
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(
+            fn (): ?string => $this->image_path
+                ? Storage::disk('public')->url($this->image_path)
+                : null
+        );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Scopes
@@ -174,5 +202,33 @@ class Product extends Model
     protected function active(Builder $query): void
     {
         $query->where($query->qualifyColumn('is_active'), true);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * The next free internal stock code, in the form PRD-0001.
+     *
+     * Soft deleted products are counted too, otherwise a deleted product's
+     * code would be handed to a new product and the old paperwork would point
+     * at the wrong item.
+     *
+     * The highest number is worked out in PHP rather than with an SQL MAX() so
+     * that the same code runs on MySQL and on the SQLite database the tests
+     * use (a CAST to a number is spelled differently on each).
+     */
+    public static function nextSku(): string
+    {
+        $highest = static::withTrashed()
+            ->where('sku', 'like', 'PRD-%')
+            ->pluck('sku')
+            ->map(fn (string $sku): int => (int) Str::after($sku, 'PRD-'))
+            ->max() ?? 0;
+
+        return 'PRD-'.str_pad((string) ($highest + 1), 4, '0', STR_PAD_LEFT);
     }
 }

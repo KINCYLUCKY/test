@@ -113,6 +113,10 @@
                 </header>
 
                 <main class="px-4 py-6 sm:px-6 lg:px-8">
+                    {{-- Flash messages sit here so every screen reports the
+                         result of the action that sent the user back. --}}
+                    <x-flash-message />
+
                     {{ $slot }}
                 </main>
             </div>
