@@ -167,9 +167,9 @@
                     </dl>
 
                     <div class="mt-3">
-                        <x-link-button variant="secondary" :href="route('debts.index')" class="w-full">
+                        <x-link-button variant="secondary" :href="route('debts.show', $sale->debt)" class="w-full">
                             <x-icon name="banknotes" class="h-4 w-4" />
-                            Go to debts
+                            View this debt
                         </x-link-button>
                     </div>
                 </x-card>

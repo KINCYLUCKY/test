@@ -3,13 +3,18 @@
 namespace App\Models;
 
 use App\Enums\PaymentMethod;
+use Database\Factories\DebtPaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['debt_id', 'amount', 'payment_method', 'user_id', 'notes'])]
 class DebtPayment extends Model
 {
+    /** @use HasFactory<DebtPaymentFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use Database\Seeders\CategorySeeder;
+use Database\Seeders\CustomerSeeder;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -74,5 +75,24 @@ class InventorySeederTest extends TestCase
 
         $this->assertSame('Balsheet Ltd', Setting::get('business_name'));
         $this->assertDatabaseCount('settings', 1);
+    }
+
+    public function test_customer_seeder_creates_customers_and_some_debts(): void
+    {
+        $this->seed(CustomerSeeder::class);
+
+        $this->assertDatabaseCount('customers', 8);
+        // Four of them buy on credit, so the aging report has something to show.
+        $this->assertDatabaseCount('debts', 4);
+        $this->assertDatabaseHas('customers', ['name' => 'Wanjiku Kamau']);
+    }
+
+    public function test_customer_seeder_can_run_twice_without_duplicates(): void
+    {
+        $this->seed(CustomerSeeder::class);
+        $this->seed(CustomerSeeder::class);
+
+        $this->assertDatabaseCount('customers', 8);
+        $this->assertDatabaseCount('debts', 4);
     }
 }

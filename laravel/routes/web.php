@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DebtController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\ProfileController;
@@ -110,8 +112,35 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
     Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
 
-    Route::view('/customers', 'customers.index')->name('customers.index');
-    Route::view('/debts', 'debts.index')->name('debts.index');
+    /*
+    |--------------------------------------------------------------------------
+    | Customers
+    |--------------------------------------------------------------------------
+    |
+    | The customer book. It is a plain resource: customers are added, edited
+    | and archived in the usual way.
+    |
+    */
+
+    Route::resource('customers', CustomerController::class);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Debts
+    |--------------------------------------------------------------------------
+    |
+    | Money owed by credit customers. The aging report and its export are
+    | declared before the debt page so "/debts/aging" is not mistaken for the
+    | debt whose id is "aging".
+    |
+    */
+
+    Route::get('/debts/aging', [DebtController::class, 'aging'])->name('debts.aging');
+    Route::get('/debts/aging/export', [DebtController::class, 'exportAging'])->name('debts.aging.export');
+    Route::get('/debts', [DebtController::class, 'index'])->name('debts.index');
+    Route::get('/debts/{debt}', [DebtController::class, 'show'])->name('debts.show');
+    Route::post('/debts/{debt}/payments', [DebtController::class, 'storePayment'])->name('debts.payments.store');
+
     Route::view('/reports', 'reports.index')->name('reports.index');
 
     // Administrator-only areas. The "admin" alias is registered in
