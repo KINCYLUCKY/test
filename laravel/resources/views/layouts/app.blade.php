@@ -1,22 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TechStore - Quality technology products at affordable prices in Kenya.">
-    <title>@yield('title') | TechStore</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-</head>
-<body>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
 
-@include('partials.navbar')
+        <title>{{ $title ?? config('app.name', 'Balsheet') }}</title>
 
-<main class="site-main">
-    @yield('content')
-</main><!-- /.site-main -->
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
 
-@include('partials.footer')
+        <!-- Scripts -->
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    </head>
+    <body class="h-full bg-slate-100 font-sans text-slate-800 antialiased">
+        {{-- Alpine holds the mobile drawer state for the whole page. --}}
+        <div x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
+            {{-- Mobile drawer: only present below the lg breakpoint --}}
+            <div
+                x-cloak
+                x-show="sidebarOpen"
+                class="relative z-50 lg:hidden"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Main navigation"
+            >
+                <div
+                    x-show="sidebarOpen"
+                    x-transition:enter="transition-opacity ease-linear duration-200"
+                    x-transition:enter-start="opacity-0"
+                    x-transition:enter-end="opacity-100"
+                    x-transition:leave="transition-opacity ease-linear duration-200"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0"
+                    class="fixed inset-0 bg-slate-900/60"
+                    @click="sidebarOpen = false"
+                ></div>
 
-<script src="{{ asset('js/script.js') }}"></script>
-</body>
+                <div class="fixed inset-0 flex">
+                    <div
+                        x-show="sidebarOpen"
+                        x-transition:enter="transition ease-in-out duration-200 transform"
+                        x-transition:enter-start="-translate-x-full"
+                        x-transition:enter-end="translate-x-0"
+                        x-transition:leave="transition ease-in-out duration-200 transform"
+                        x-transition:leave-start="translate-x-0"
+                        x-transition:leave-end="-translate-x-full"
+                        class="relative flex w-full max-w-xs flex-1"
+                    >
+                        <div class="flex w-full flex-col border-r border-slate-200 bg-white">
+                            @include('layouts.partials.sidebar-nav')
+                        </div>
+                    </div>
+
+                    {{-- Tapping the space beside the drawer closes it --}}
+                    <div class="w-16 shrink-0" @click="sidebarOpen = false"></div>
+                </div>
+            </div>
+
+            {{-- Desktop sidebar --}}
+            <aside class="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-64 lg:flex-col">
+                <div class="flex grow flex-col border-r border-slate-200 bg-white">
+                    @include('layouts.partials.sidebar-nav')
+                </div>
+            </aside>
+
+            <div class="lg:pl-64">
+                <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:gap-4 sm:px-6 lg:px-8">
+                    <button
+                        type="button"
+                        class="-ml-2 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 lg:hidden"
+                        @click="sidebarOpen = true"
+                    >
+                        <span class="sr-only">Open navigation</span>
+                        <x-icon name="menu" class="h-6 w-6" />
+                    </button>
+
+                    <div class="min-w-0 flex-1">
+                        @isset($header)
+                            {{ $header }}
+                        @else
+                            <h1 class="truncate text-base font-semibold text-slate-900">
+                                {{ config('app.name', 'Balsheet') }}
+                            </h1>
+                        @endisset
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="hidden text-right sm:block">
+                            <p class="text-sm font-semibold leading-tight text-slate-900">{{ auth()->user()->name }}</p>
+                            <x-role-badge :role="auth()->user()->role" class="mt-1" />
+                        </div>
+
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white">
+                            {{ Str::of(auth()->user()->name)->substr(0, 1)->upper() }}
+                        </span>
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+
+                            <button
+                                type="submit"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                            >
+                                <x-icon name="logout" class="h-4 w-4" />
+                                <span class="hidden sm:inline">Log out</span>
+                                <span class="sr-only sm:hidden">Log out</span>
+                            </button>
+                        </form>
+                    </div>
+                </header>
+
+                <main class="px-4 py-6 sm:px-6 lg:px-8">
+                    {{ $slot }}
+                </main>
+            </div>
+        </div>
+    </body>
 </html>
