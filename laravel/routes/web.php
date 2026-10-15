@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -59,7 +61,35 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::resource('products', ProductController::class);
 
-    Route::view('/stock', 'stock.index')->name('stock.index');
+    /*
+    |--------------------------------------------------------------------------
+    | Stock
+    |--------------------------------------------------------------------------
+    |
+    | The stock ledger. These are not a resource: a movement is never edited or
+    | deleted, so the ledger stays an honest history. The static "create" route
+    | is declared before the product page so the two can never be confused.
+    |
+    */
+
+    Route::get('/stock/create', [StockMovementController::class, 'create'])->name('stock.create');
+    Route::post('/stock', [StockMovementController::class, 'store'])->name('stock.store');
+    Route::get('/stock/product/{product}', [StockMovementController::class, 'forProduct'])->name('stock.product');
+    Route::get('/stock', [StockMovementController::class, 'index'])->name('stock.index');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Internal JSON
+    |--------------------------------------------------------------------------
+    |
+    | Small helpers the browser calls while a form is open. They live in the
+    | web routes on purpose so the shopkeeper's session already protects them;
+    | there is no separate API token to manage for an internal screen.
+    |
+    */
+
+    Route::get('/api/products/search', ProductSearchController::class)->name('api.products.search');
+
     Route::view('/sales', 'sales.index')->name('sales.index');
     Route::view('/customers', 'customers.index')->name('customers.index');
     Route::view('/debts', 'debts.index')->name('debts.index');

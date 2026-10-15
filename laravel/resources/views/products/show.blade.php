@@ -16,9 +16,9 @@
                 All products
             </x-link-button>
 
-            {{-- The stock module arrives in a later phase; until then this
-                 points at its placeholder screen. --}}
-            <x-link-button variant="secondary" :href="route('stock.index')">
+            {{-- Send the shopkeeper straight to the stock form with this
+                 product already chosen. --}}
+            <x-link-button variant="secondary" :href="route('stock.create', ['product' => $product->id])">
                 <x-icon name="archive-box" class="h-4 w-4" />
                 Adjust stock
             </x-link-button>
@@ -182,14 +182,22 @@
         description="The last {{ $stockMovements->count() }} movements recorded against this product."
         class="mb-6"
     >
+        <x-slot name="actions">
+            <x-link-button variant="secondary" :href="route('stock.product', $product)">
+                Full history
+                <x-icon name="arrow-right" class="h-4 w-4" />
+            </x-link-button>
+        </x-slot>
+
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[40rem] text-left">
+            <table class="w-full min-w-[48rem] text-left">
                 <thead class="bg-slate-50">
                     <tr>
                         <th scope="col" class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Date</th>
                         <th scope="col" class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Type</th>
                         <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Quantity</th>
                         <th scope="col" class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Reason</th>
+                        <th scope="col" class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Reference</th>
                         <th scope="col" class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Recorded by</th>
                     </tr>
                 </thead>
@@ -205,18 +213,17 @@
                                 <x-movement-badge :type="$movement->type" />
                             </td>
 
-                            <td class="px-4 py-3 text-right text-sm tabular-nums text-slate-900">
-                                {{-- A movement out of the shop removes stock, so it
-                                     is shown with a minus to match the ledger. --}}
-                                {{ in_array($movement->type, [App\Enums\StockMovementType::Out, App\Enums\StockMovementType::Sale], true) ? '-' : '+' }}{{ $movement->quantity }}
+                            <td class="px-4 py-3 text-right">
+                                <x-movement-quantity :movement="$movement" class="text-sm" />
                             </td>
 
                             <td class="px-4 py-3 text-sm text-slate-600">{{ $movement->reason ?: 'Not stated' }}</td>
+                            <td class="px-4 py-3 text-sm text-slate-500">{{ $movement->reference ?: '—' }}</td>
                             <td class="px-4 py-3 text-sm text-slate-600">{{ $movement->user?->name ?? 'System' }}</td>
                         </tr>
                     @empty
                         <tr class="border-t border-slate-100">
-                            <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">
+                            <td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">
                                 No stock has moved yet.
                             </td>
                         </tr>
