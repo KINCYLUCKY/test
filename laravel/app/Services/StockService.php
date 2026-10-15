@@ -58,7 +58,7 @@ class StockService
 
             if ($resulting < 0) {
                 throw ValidationException::withMessages([
-                    'quantity' => $type === StockMovementType::Out
+                    'quantity' => $type->reducesStock()
                         ? "Only {$locked->stock_quantity} {$locked->name} are in stock, so you cannot take out {$qty}."
                         : "That adjustment would leave {$resulting} {$locked->name} in stock, which is not possible.",
                 ]);

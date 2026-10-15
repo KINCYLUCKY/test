@@ -37,6 +37,10 @@ class InventorySeederTest extends TestCase
         $this->assertSame('16', Setting::get('vat_rate'));
         $this->assertSame('5', Setting::get('low_stock_threshold'));
         $this->assertNotNull(Setting::get('receipt_footer'));
+        // The receipt header and the till's VAT switch read these too.
+        $this->assertNotNull(Setting::get('business_address'));
+        $this->assertNotNull(Setting::get('business_phone'));
+        $this->assertTrue(Setting::bool('vat_registered'));
     }
 
     public function test_setting_seeder_can_run_twice_without_duplicates(): void
@@ -44,7 +48,18 @@ class InventorySeederTest extends TestCase
         $this->seed(SettingSeeder::class);
         $this->seed(SettingSeeder::class);
 
-        $this->assertDatabaseCount('settings', 4);
+        $this->assertDatabaseCount('settings', 7);
+    }
+
+    public function test_a_setting_can_be_read_as_a_switch(): void
+    {
+        Setting::set('vat_registered', '0');
+
+        $this->assertFalse(Setting::bool('vat_registered'));
+
+        // A key that was never written falls back to the given default.
+        $this->assertTrue(Setting::bool('not_set', true));
+        $this->assertFalse(Setting::bool('not_set'));
     }
 
     public function test_setting_get_falls_back_to_the_given_default(): void

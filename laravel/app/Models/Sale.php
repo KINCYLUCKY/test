@@ -118,4 +118,43 @@ class Sale extends Model
     {
         $query->where($query->qualifyColumn('status'), '!=', SaleStatus::Cancelled);
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Whether this sale has been cancelled.
+     *
+     * A cancelled sale keeps its record for the books but no longer counts and
+     * its stock has been returned to the shelf.
+     */
+    public function isCancelled(): bool
+    {
+        return $this->status === SaleStatus::Cancelled;
+    }
+
+    /**
+     * The next invoice number for today, in the form INV-20261015-0001.
+     *
+     * The sequence restarts each day and counts every sale already written
+     * with today's date, cancelled ones included, so a number is never handed
+     * out twice. The loop is a backstop for two tills racing in the same
+     * second: the unique index would reject a duplicate anyway, but the free
+     * number is simply taken instead of failing the sale.
+     */
+    public static function nextInvoiceNumber(): string
+    {
+        $prefix = 'INV-'.now()->format('Ymd').'-';
+        $sequence = static::query()->where('invoice_number', 'like', $prefix.'%')->count() + 1;
+
+        do {
+            $number = $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+            $sequence++;
+        } while (static::query()->where('invoice_number', $number)->exists());
+
+        return $number;
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StockMovementType;
+use App\Http\Controllers\Concerns\FiltersByDate;
 use App\Http\Requests\StoreStockMovementRequest;
 use App\Models\Product;
 use App\Models\StockMovement;
@@ -24,6 +25,8 @@ use Illuminate\View\View;
  */
 class StockMovementController extends Controller
 {
+    use FiltersByDate;
+
     /**
      * Rows per page in the ledger.
      */
@@ -231,23 +234,6 @@ class StockMovementController extends Controller
         $types ??= StockMovementType::cases();
 
         return array_map(fn (StockMovementType $type): string => $type->value, $types);
-    }
-
-    /**
-     * A Y-m-d date from the query string, or an empty string.
-     *
-     * Anything that is not a plain date is dropped rather than handed to the
-     * date parser, so a tampered "from" cannot throw an error.
-     */
-    private function dateOrBlank(mixed $value): string
-    {
-        $value = trim((string) $value);
-
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
-            return '';
-        }
-
-        return Carbon::hasFormat($value, 'Y-m-d') ? $value : '';
     }
 
     /**

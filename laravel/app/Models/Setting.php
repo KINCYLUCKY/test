@@ -25,4 +25,21 @@ class Setting extends Model
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
     }
+
+    /**
+     * Read a setting as a true/false switch.
+     *
+     * Settings are stored as text, so "1" and "0" are what the settings screen
+     * writes. A missing key falls back to the given default.
+     */
+    public static function bool(string $key, bool $default = false): bool
+    {
+        $value = static::get($key);
+
+        if ($value === null) {
+            return $default;
+        }
+
+        return filter_var($value, FILTER_VALIDATE_BOOL);
+    }
 }

@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
@@ -90,7 +91,25 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::get('/api/products/search', ProductSearchController::class)->name('api.products.search');
 
-    Route::view('/sales', 'sales.index')->name('sales.index');
+    /*
+    |--------------------------------------------------------------------------
+    | Sales
+    |--------------------------------------------------------------------------
+    |
+    | The till and the sales history. A sale is never edited, so this is not a
+    | resource: it is rung up, read back and - by an administrator - cancelled.
+    | The static "create" route is declared before the sale page so the two can
+    | never be confused.
+    |
+    */
+
+    Route::get('/sales/create', [SaleController::class, 'create'])->name('sales.create');
+    Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
+    Route::get('/sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
+    Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
+    Route::get('/sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
+    Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
+
     Route::view('/customers', 'customers.index')->name('customers.index');
     Route::view('/debts', 'debts.index')->name('debts.index');
     Route::view('/reports', 'reports.index')->name('reports.index');
