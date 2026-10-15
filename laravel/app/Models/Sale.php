@@ -97,11 +97,25 @@ class Sale extends Model
      * Sales recorded since the start of today.
      *
      * created_at can never be in the future, so comparing against the start
-     * of the day is enough and lets MySQL use the created_at index.
+     * of the day is enough and lets MySQL use the created_at index. The column
+     * is qualified so the scope survives a join (the profit queries join
+     * sale_items on, and both tables have a created_at).
      */
     #[Scope]
     protected function today(Builder $query): void
     {
-        $query->where('created_at', '>=', today()->startOfDay());
+        $query->where($query->qualifyColumn('created_at'), '>=', today()->startOfDay());
+    }
+
+    /**
+     * Sales that count towards revenue: everything except cancelled ones.
+     *
+     * A cancelled sale must never inflate today's takings, the profit figures
+     * or the charts.
+     */
+    #[Scope]
+    protected function notCancelled(Builder $query): void
+    {
+        $query->where($query->qualifyColumn('status'), '!=', SaleStatus::Cancelled);
     }
 }

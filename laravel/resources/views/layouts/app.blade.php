@@ -117,5 +117,8 @@
                 </main>
             </div>
         </div>
+
+        {{-- Page specific scripts. Used by the dashboard for Chart.js. --}}
+        @stack('scripts')
     </body>
 </html>

@@ -151,11 +151,28 @@ class Product extends Model
     /**
      * Only products whose stock has reached their reorder level.
      *
-     * Compares two columns, so it needs whereColumn rather than where.
+     * Compares two columns, so it needs whereColumn rather than where. Both
+     * sides are qualified with the table name so the scope still works if the
+     * query is ever joined to another table.
      */
     #[Scope]
     protected function lowStock(Builder $query): void
     {
-        $query->whereColumn('stock_quantity', '<=', 'reorder_level');
+        $query->whereColumn(
+            $query->qualifyColumn('stock_quantity'),
+            '<=',
+            $query->qualifyColumn('reorder_level'),
+        );
+    }
+
+    /**
+     * Only products that are still on sale.
+     *
+     * Archived products should not appear in stock alerts or the catalogue.
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->where($query->qualifyColumn('is_active'), true);
     }
 }
