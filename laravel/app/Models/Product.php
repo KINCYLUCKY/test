@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ProductFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable([
+    'sku',
+    'name',
+    'description',
+    'category_id',
+    'supplier_id',
+    'buying_price',
+    'selling_price',
+    'stock_quantity',
+    'reorder_level',
+    'barcode',
+    'image_path',
+    'is_active',
+])]
+class Product extends Model
+{
+    /** @use HasFactory<ProductFactory> */
+    use HasFactory;
+
+    use SoftDeletes;
+
+    /**
+     * Cast database values to the types the rest of the app expects.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'buying_price' => 'decimal:2',
+            'selling_price' => 'decimal:2',
+            'stock_quantity' => 'integer',
+            'reorder_level' => 'integer',
+            'is_active' => 'boolean',
+            'deleted_at' => 'datetime',
+        ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * The category this product is filed under. Optional, so it may be null.
+     *
+     * @return BelongsTo<Category, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * The supplier we normally buy this product from. Optional.
+     *
+     * @return BelongsTo<Supplier, $this>
+     */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    /**
+     * Every stock movement recorded against this product (the audit trail).
+     *
+     * @return HasMany<StockMovement, $this>
+     */
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    /**
+     * The lines on past sales that included this product.
+     *
+     * @return HasMany<SaleItem, $this>
+     */
+    public function saleItems(): HasMany
+    {
+        return $this->hasMany(SaleItem::class);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Accessors
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Profit made on one unit: selling price minus buying price.
+     */
+    protected function margin(): Attribute
+    {
+        return Attribute::get(
+            fn (): float => round((float) $this->selling_price - (float) $this->buying_price, 2)
+        );
+    }
+
+    /**
+     * Profit as a percentage of the buying price (the markup we add on cost).
+     *
+     * Returns 0 when the buying price is unknown or zero, to avoid dividing
+     * by zero.
+     */
+    protected function marginPercentage(): Attribute
+    {
+        return Attribute::get(function (): float {
+            $cost = (float) $this->buying_price;
+
+            if ($cost <= 0) {
+                return 0.0;
+            }
+
+            return round(($this->margin / $cost) * 100, 2);
+        });
+    }
+
+    /**
+     * Whether stock has dropped to (or below) the reorder level.
+     */
+    protected function isLowStock(): Attribute
+    {
+        return Attribute::get(
+            fn (): bool => $this->stock_quantity <= $this->reorder_level
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Only products whose stock has reached their reorder level.
+     *
+     * Compares two columns, so it needs whereColumn rather than where.
+     */
+    #[Scope]
+    protected function lowStock(Builder $query): void
+    {
+        $query->whereColumn('stock_quantity', '<=', 'reorder_level');
+    }
+}
