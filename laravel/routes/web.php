@@ -188,6 +188,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::patch('/settings/inventory', [SettingController::class, 'updateInventory'])->name('settings.inventory');
         Route::patch('/settings/receipt', [SettingController::class, 'updateReceipt'])->name('settings.receipt');
         Route::patch('/settings/users/{user}', [SettingController::class, 'updateUser'])->name('settings.users.update');
+        Route::delete('/settings/bulk-delete', [SettingController::class, 'bulkDelete'])->name('settings.bulk-delete');
         Route::get('/settings/backup', [SettingController::class, 'downloadBackup'])->name('settings.backup');
     });
 

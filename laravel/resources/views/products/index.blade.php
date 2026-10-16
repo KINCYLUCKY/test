@@ -145,7 +145,7 @@
 
             {{-- Scrolls sideways on a phone rather than squashing the columns. --}}
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[64rem] text-left">
+                <table class="w-full min-w-[58rem] text-left">
                     <thead class="bg-slate-50">
                         <tr>
                             @unless ($filters['trashed'])
@@ -163,7 +163,6 @@
                                 </th>
                             @endunless
 
-                            <th scope="col" class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Image</th>
                             <th scope="col" class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">SKU</th>
 
                             <x-sortable-th column="name" label="Name" :sort="$sort" :direction="$direction" />
@@ -195,20 +194,6 @@
                                         >
                                     </td>
                                 @endunless
-
-                                <td class="px-4 py-3">
-                                    @if ($product->image_url)
-                                        <img
-                                            src="{{ $product->image_url }}"
-                                            alt="{{ $product->name }}"
-                                            class="h-10 w-10 rounded-lg object-cover ring-1 ring-slate-200"
-                                        >
-                                    @else
-                                        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
-                                            <x-icon name="photo" class="h-5 w-5" />
-                                        </span>
-                                    @endif
-                                </td>
 
                                 <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ $product->sku }}</td>
 

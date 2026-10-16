@@ -214,6 +214,30 @@ class Product extends Model
         $query->where($query->qualifyColumn('is_active'), true);
     }
 
+    /**
+     * Narrow the catalogue to a name, internal code or barcode.
+     *
+     * Mirrors the customer and supplier searches, so the bulk delete tool can
+     * filter every kind of record in the same way.
+     */
+    #[Scope]
+    protected function search(Builder $query, ?string $term): void
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return;
+        }
+
+        $like = '%'.$term.'%';
+
+        $query->where(function (Builder $query) use ($like): void {
+            $query->where('name', 'like', $like)
+                ->orWhere('sku', 'like', $like)
+                ->orWhere('barcode', 'like', $like);
+        });
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Helpers

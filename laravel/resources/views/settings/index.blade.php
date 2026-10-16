@@ -11,6 +11,7 @@
             'inventory' => ['low_stock_threshold', 'default_reorder_level'],
             'receipt' => ['receipt_footer', 'receipt_show_logo'],
             'users' => ['role', 'is_active'],
+            'bulk' => ['ids', 'bulk'],
         ];
 
         $failedFields = $errors->getBag('default')->keys();
@@ -20,6 +21,13 @@
                 $openTab = $section;
                 break;
             }
+        }
+
+        // Reopen the bulk delete tab when we arrived here from a delete, a
+        // page of its list or its filter, so the shopkeeper lands back where
+        // they were instead of on the first card.
+        if (request('tab') === 'bulk' || request()->filled('bulk')) {
+            $openTab = 'bulk';
         }
     @endphp
 
@@ -45,6 +53,7 @@
                 'inventory' => 'Inventory',
                 'receipt' => 'Receipt',
                 'users' => 'Users',
+                'bulk' => 'Bulk delete',
                 'backup' => 'Backup',
             ] as $key => $label)
                 <button
@@ -361,6 +370,9 @@
                 </div>
             </x-card>
         </div>
+
+        {{-- Bulk delete --------------------------------------------------- --}}
+        @include('settings.partials.bulk-delete')
 
         {{-- Backup --------------------------------------------------------- --}}
         <div x-show="tab === 'backup'" x-cloak>

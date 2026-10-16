@@ -223,11 +223,12 @@
                         <li><strong>Inventory</strong>: the default reorder level and the shop-wide low stock threshold.</li>
                         <li><strong>Receipt</strong>: the footer message and whether to print the logo.</li>
                         <li><strong>Users</strong>: change a role or switch a staff account off. A switched-off account cannot sign in.</li>
+                        <li><strong>Bulk delete</strong>: clear out several products, customers or suppliers at once. A customer who still owes money, or a supplier still attached to products, is skipped and told why.</li>
                         <li><strong>Backup</strong>: press <strong>Download database</strong> to save a full SQL copy of the shop.</li>
                     </ol>
                 </div>
 
-                <x-help-shot title="Settings" icon="cog">Tax, inventory, receipts, users and backups.</x-help-shot>
+                <x-help-shot title="Settings" icon="cog">Tax, inventory, receipts, users, bulk delete and backups.</x-help-shot>
             </div>
         </x-card>
 
