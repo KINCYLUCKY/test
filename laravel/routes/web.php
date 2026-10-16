@@ -8,6 +8,7 @@ use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockMovementController;
+use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -146,7 +147,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     // Administrator-only areas. The "admin" alias is registered in
     // bootstrap/app.php and resolves to EnsureUserIsAdmin.
     Route::middleware('admin')->group(function (): void {
-        Route::view('/suppliers', 'suppliers.index')->name('suppliers.index');
+        Route::resource('suppliers', SupplierController::class);
         Route::view('/settings', 'settings.index')->name('settings.index');
     });
 
