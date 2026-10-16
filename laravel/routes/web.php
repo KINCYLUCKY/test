@@ -6,6 +6,7 @@ use App\Http\Controllers\DebtController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\SupplierController;
@@ -142,7 +143,27 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/debts/{debt}', [DebtController::class, 'show'])->name('debts.show');
     Route::post('/debts/{debt}/payments', [DebtController::class, 'storePayment'])->name('debts.payments.store');
 
-    Route::view('/reports', 'reports.index')->name('reports.index');
+    /*
+    |--------------------------------------------------------------------------
+    | Reports
+    |--------------------------------------------------------------------------
+    |
+    | The reports desk. Each report has its own page and a matching CSV export
+    | that shares the page's filters, so "export what I am looking at" works.
+    |
+    */
+
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/daily-sales', [ReportController::class, 'dailySales'])->name('reports.daily-sales');
+    Route::get('/reports/daily-sales/export', [ReportController::class, 'exportDailySales'])->name('reports.daily-sales.export');
+    Route::get('/reports/low-stock', [ReportController::class, 'lowStock'])->name('reports.low-stock');
+    Route::get('/reports/low-stock/export', [ReportController::class, 'exportLowStock'])->name('reports.low-stock.export');
+    Route::get('/reports/profit', [ReportController::class, 'profit'])->name('reports.profit');
+    Route::get('/reports/profit/export', [ReportController::class, 'exportProfit'])->name('reports.profit.export');
+    Route::get('/reports/purchases', [ReportController::class, 'purchases'])->name('reports.purchases');
+    Route::get('/reports/purchases/export', [ReportController::class, 'exportPurchases'])->name('reports.purchases.export');
+    Route::get('/reports/cashiers', [ReportController::class, 'cashiers'])->name('reports.cashiers');
+    Route::get('/reports/cashiers/export', [ReportController::class, 'exportCashiers'])->name('reports.cashiers.export');
 
     // Administrator-only areas. The "admin" alias is registered in
     // bootstrap/app.php and resolves to EnsureUserIsAdmin.

@@ -21,7 +21,7 @@
             <div
                 x-cloak
                 x-show="sidebarOpen"
-                class="relative z-50 lg:hidden"
+                class="relative z-50 lg:hidden print:hidden"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Main navigation"
@@ -60,14 +60,14 @@
             </div>
 
             {{-- Desktop sidebar --}}
-            <aside class="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-64 lg:flex-col">
+            <aside class="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-64 lg:flex-col print:hidden">
                 <div class="flex grow flex-col border-r border-slate-200 bg-white">
                     @include('layouts.partials.sidebar-nav')
                 </div>
             </aside>
 
-            <div class="lg:pl-64">
-                <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:gap-4 sm:px-6 lg:px-8">
+            <div class="lg:pl-64 print:pl-0">
+                <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:gap-4 sm:px-6 lg:px-8 print:hidden">
                     <button
                         type="button"
                         class="-ml-2 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 lg:hidden"

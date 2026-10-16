@@ -2,10 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
+use App\Models\Debt;
+use App\Models\Sale;
+use App\Models\SaleItem;
 use App\Models\Setting;
+use App\Models\User;
+use Database\Seeders\AdminUserSeeder;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\CustomerSeeder;
+use Database\Seeders\ProductSeeder;
+use Database\Seeders\SaleSeeder;
 use Database\Seeders\SettingSeeder;
+use Database\Seeders\StaffUserSeeder;
+use Database\Seeders\SupplierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -94,5 +104,57 @@ class InventorySeederTest extends TestCase
 
         $this->assertDatabaseCount('customers', 8);
         $this->assertDatabaseCount('debts', 4);
+    }
+
+    public function test_staff_user_seeder_creates_two_operators(): void
+    {
+        $this->seed(StaffUserSeeder::class);
+
+        $this->assertSame(2, User::query()->where('role', UserRole::Staff)->count());
+        $this->assertDatabaseHas('users', ['email' => 'mary@balsheet.test']);
+    }
+
+    public function test_staff_user_seeder_can_run_twice_without_duplicates(): void
+    {
+        $this->seed(StaffUserSeeder::class);
+        $this->seed(StaffUserSeeder::class);
+
+        $this->assertSame(2, User::query()->count());
+    }
+
+    public function test_sale_seeder_creates_two_months_of_trading(): void
+    {
+        $this->seedShop();
+
+        $this->assertGreaterThan(30, Sale::query()->count());
+        $this->assertGreaterThan(0, SaleItem::query()->count());
+        // Some sales were put on credit, so the debts book grows too.
+        $this->assertGreaterThan(4, Debt::query()->count());
+    }
+
+    public function test_sale_seeder_does_nothing_when_sales_already_exist(): void
+    {
+        $this->seedShop();
+
+        $count = Sale::query()->count();
+
+        $this->seed(SaleSeeder::class);
+
+        $this->assertSame($count, Sale::query()->count());
+    }
+
+    /**
+     * Seed the whole demo shop, in the order DatabaseSeeder uses.
+     */
+    private function seedShop(): void
+    {
+        $this->seed(AdminUserSeeder::class);
+        $this->seed(StaffUserSeeder::class);
+        $this->seed(CategorySeeder::class);
+        $this->seed(SettingSeeder::class);
+        $this->seed(SupplierSeeder::class);
+        $this->seed(ProductSeeder::class);
+        $this->seed(CustomerSeeder::class);
+        $this->seed(SaleSeeder::class);
     }
 }

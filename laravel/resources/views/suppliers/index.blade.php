@@ -4,6 +4,11 @@
         description="Who you buy from, and which products they supply."
     >
         <x-slot name="actions">
+            <x-link-button variant="secondary" :href="route('reports.purchases')">
+                <x-icon name="chart-bar" class="h-4 w-4" />
+                Purchases report
+            </x-link-button>
+
             <x-link-button :href="route('suppliers.create')">
                 <x-icon name="plus" class="h-4 w-4" />
                 Add supplier

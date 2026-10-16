@@ -13,11 +13,14 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             AdminUserSeeder::class,
+            StaffUserSeeder::class,
             CategorySeeder::class,
             SettingSeeder::class,
             SupplierSeeder::class,
             ProductSeeder::class,
             CustomerSeeder::class,
+            // Runs last: it needs the catalogue, the customers and the staff.
+            SaleSeeder::class,
         ]);
     }
 }

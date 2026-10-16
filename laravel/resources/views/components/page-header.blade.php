@@ -11,6 +11,6 @@
     </div>
 
     @isset($actions)
-        <div class="flex flex-wrap items-center gap-2">{{ $actions }}</div>
+        <div class="flex flex-wrap items-center gap-2 print:hidden">{{ $actions }}</div>
     @endisset
 </div>
