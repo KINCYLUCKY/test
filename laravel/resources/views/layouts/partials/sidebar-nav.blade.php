@@ -11,6 +11,7 @@
         ['label' => 'Debts', 'route' => 'debts.index', 'icon' => 'banknotes', 'active' => 'debts.*'],
         ['label' => 'Suppliers', 'route' => 'suppliers.index', 'icon' => 'truck', 'active' => 'suppliers.*', 'adminOnly' => true],
         ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'chart-bar', 'active' => 'reports.*'],
+        ['label' => 'Help', 'route' => 'help.index', 'icon' => 'chat-bubble-left', 'active' => 'help.*'],
         ['label' => 'Settings', 'route' => 'settings.index', 'icon' => 'cog', 'active' => 'settings.*', 'adminOnly' => true],
     ];
 @endphp

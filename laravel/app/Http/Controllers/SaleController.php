@@ -18,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -280,15 +281,20 @@ class SaleController extends Controller
     /**
      * The business details printed on a receipt, straight from settings.
      *
-     * @return array<string, string>
+     * @return array<string, string|bool|null>
      */
     private function business(): array
     {
+        $logo = (string) Setting::get('business_logo', '');
+
         return [
             'name' => (string) Setting::get('business_name', config('app.name', 'Balsheet')),
             'address' => (string) Setting::get('business_address', ''),
             'phone' => (string) Setting::get('business_phone', ''),
+            'email' => (string) Setting::get('business_email', ''),
             'footer' => (string) Setting::get('receipt_footer', ''),
+            'logo' => $logo !== '' ? Storage::disk('public')->url($logo) : null,
+            'show_logo' => Setting::bool('receipt_show_logo', true),
         ];
     }
 

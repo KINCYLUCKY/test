@@ -135,12 +135,17 @@ class Product extends Model
     }
 
     /**
-     * Whether stock has dropped to (or below) the reorder level.
+     * Whether stock has dropped to (or below) the alert level.
+     *
+     * The product's own reorder level is normally the alert line, but the
+     * shop-wide "low stock threshold" from the settings screen raises it: a
+     * product that has never had a reorder level set still warns the owner
+     * before the shelf is empty.
      */
     protected function isLowStock(): Attribute
     {
         return Attribute::get(
-            fn (): bool => $this->stock_quantity <= $this->reorder_level
+            fn (): bool => $this->stock_quantity <= $this->lowStockLevel()
         );
     }
 
@@ -177,19 +182,24 @@ class Product extends Model
     */
 
     /**
-     * Only products whose stock has reached their reorder level.
+     * Only products whose stock has reached their alert level.
      *
-     * Compares two columns, so it needs whereColumn rather than where. Both
-     * sides are qualified with the table name so the scope still works if the
-     * query is ever joined to another table.
+     * The alert level is the product's own reorder level, or the shop-wide low
+     * stock threshold when that is higher. The comparison is written as a CASE
+     * expression so the same SQL runs on MySQL and on SQLite: GREATEST() is
+     * spelled differently on each.
      */
     #[Scope]
     protected function lowStock(Builder $query): void
     {
-        $query->whereColumn(
-            $query->qualifyColumn('stock_quantity'),
-            '<=',
-            $query->qualifyColumn('reorder_level'),
+        $threshold = static::lowStockThreshold();
+
+        $stock = $query->qualifyColumn('stock_quantity');
+        $level = $query->qualifyColumn('reorder_level');
+
+        $query->whereRaw(
+            "{$stock} <= CASE WHEN {$level} > ? THEN {$level} ELSE ? END",
+            [$threshold, $threshold],
         );
     }
 
@@ -209,6 +219,26 @@ class Product extends Model
     | Helpers
     |--------------------------------------------------------------------------
     */
+
+    /**
+     * The shop-wide low stock threshold from the settings screen.
+     *
+     * Zero when the shopkeeper has not set one, which leaves each product's
+     * own reorder level in charge.
+     */
+    public static function lowStockThreshold(): int
+    {
+        return (int) Setting::get('low_stock_threshold', '0');
+    }
+
+    /**
+     * The alert level for this product: its reorder level, raised to the
+     * shop-wide threshold when that is higher.
+     */
+    public function lowStockLevel(): int
+    {
+        return max((int) $this->reorder_level, static::lowStockThreshold());
+    }
 
     /**
      * The next free internal stock code, in the form PRD-0001.

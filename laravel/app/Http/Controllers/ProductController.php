@@ -7,6 +7,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\StockMovement;
 use App\Models\Supplier;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,7 +70,9 @@ class ProductController extends Controller
         return view('products.create', [
             'product' => new Product([
                 'stock_quantity' => 0,
-                'reorder_level' => 5,
+                // The shopkeeper can set the usual reorder level once, on the
+                // settings screen, instead of typing it on every product.
+                'reorder_level' => (int) Setting::get('default_reorder_level', '5'),
                 'is_active' => true,
             ]),
             'categories' => $this->categories(),

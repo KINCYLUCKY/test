@@ -58,6 +58,14 @@
         {{-- The receipt itself --}}
         <main class="receipt mx-auto max-w-xl bg-white p-6 shadow-sm sm:rounded-xl sm:mb-8">
             <header class="border-b border-dashed border-slate-300 pb-4 text-center">
+                @if (($business['show_logo'] ?? false) && $business['logo'])
+                    <img
+                        src="{{ $business['logo'] }}"
+                        alt="{{ $business['name'] }}"
+                        class="mx-auto mb-2 h-14 w-auto max-w-[12rem] object-contain"
+                    >
+                @endif
+
                 <h1 class="text-lg font-bold tracking-tight text-slate-900">{{ $business['name'] }}</h1>
 
                 @if ($business['address'])
@@ -66,6 +74,10 @@
 
                 @if ($business['phone'])
                     <p class="text-xs text-slate-500">Tel: {{ $business['phone'] }}</p>
+                @endif
+
+                @if (! empty($business['email']))
+                    <p class="text-xs text-slate-500">{{ $business['email'] }}</p>
                 @endif
 
                 <p class="mt-2 text-sm font-semibold uppercase tracking-widest text-slate-700">Sales receipt</p>

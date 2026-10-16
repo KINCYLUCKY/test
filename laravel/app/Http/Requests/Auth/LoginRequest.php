@@ -50,6 +50,18 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // A switched-off account is turned away even with the right password,
+        // so a former staff member cannot keep signing into the till.
+        if (! Auth::user()->isActive()) {
+            Auth::logout();
+
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'This account has been switched off. Ask an administrator to turn it back on.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

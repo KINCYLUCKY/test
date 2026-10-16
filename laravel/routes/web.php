@@ -8,6 +8,7 @@ use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -169,8 +170,29 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     // bootstrap/app.php and resolves to EnsureUserIsAdmin.
     Route::middleware('admin')->group(function (): void {
         Route::resource('suppliers', SupplierController::class);
-        Route::view('/settings', 'settings.index')->name('settings.index');
+
+        /*
+        |----------------------------------------------------------------------
+        | Settings
+        |----------------------------------------------------------------------
+        |
+        | The shop's control room. Each card on the screen posts to its own
+        | route, so a single card can fail validation without wiping the rest
+        | of the form the shopkeeper was filling in.
+        |
+        */
+
+        Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::patch('/settings/business', [SettingController::class, 'updateBusiness'])->name('settings.business');
+        Route::patch('/settings/tax', [SettingController::class, 'updateTax'])->name('settings.tax');
+        Route::patch('/settings/inventory', [SettingController::class, 'updateInventory'])->name('settings.inventory');
+        Route::patch('/settings/receipt', [SettingController::class, 'updateReceipt'])->name('settings.receipt');
+        Route::patch('/settings/users/{user}', [SettingController::class, 'updateUser'])->name('settings.users.update');
+        Route::get('/settings/backup', [SettingController::class, 'downloadBackup'])->name('settings.backup');
     });
+
+    // The short user manual. Available to everyone who is signed in.
+    Route::view('/help', 'help.index')->name('help.index');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

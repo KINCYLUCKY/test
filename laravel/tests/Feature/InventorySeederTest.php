@@ -51,7 +51,10 @@ class InventorySeederTest extends TestCase
         // The receipt header and the till's VAT switch read these too.
         $this->assertNotNull(Setting::get('business_address'));
         $this->assertNotNull(Setting::get('business_phone'));
+        $this->assertNotNull(Setting::get('business_email'));
+        $this->assertSame('5', Setting::get('default_reorder_level'));
         $this->assertTrue(Setting::bool('vat_registered'));
+        $this->assertTrue(Setting::bool('receipt_show_logo'));
     }
 
     public function test_setting_seeder_can_run_twice_without_duplicates(): void
@@ -59,7 +62,7 @@ class InventorySeederTest extends TestCase
         $this->seed(SettingSeeder::class);
         $this->seed(SettingSeeder::class);
 
-        $this->assertDatabaseCount('settings', 7);
+        $this->assertDatabaseCount('settings', 11);
     }
 
     public function test_a_setting_can_be_read_as_a_switch(): void
