@@ -154,12 +154,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-3 py-10 text-center text-sm text-slate-500">
-                                @if ($search !== '')
-                                    No customers match "{{ $search }}".
-                                @else
-                                    No customers yet. Add the first one to start selling on credit.
-                                @endif
+                            <td colspan="4">
+                                <x-empty-state
+                                    icon="users"
+                                    :title="$search !== '' ? 'No customers match your search' : 'No customers yet'"
+                                    :description="$search !== '' ? 'Try a different name or phone number.' : 'Add the first customer to start selling on credit.'"
+                                />
                             </td>
                         </tr>
                     @endforelse

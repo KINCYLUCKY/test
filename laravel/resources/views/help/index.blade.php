@@ -1,6 +1,6 @@
 <x-app-layout title="Help">
     <x-page-header
-        title="Help &amp; user manual"
+        title="Help & user manual"
         description="A short guide to running the shop. Every screen is covered, with the steps written in order."
     >
         <x-slot name="actions">
@@ -232,7 +232,7 @@
         </x-card>
 
         {{-- Printing ------------------------------------------------------- --}}
-        <x-card id="printing" title="11. Printing &amp; backups" description="Paper receipts and safe copies of your data.">
+        <x-card id="printing" title="11. Printing & backups" description="Paper receipts and safe copies of your data.">
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div class="lg:col-span-2">
                     <ol class="list-decimal space-y-2 pl-5 text-sm text-slate-700">

@@ -196,8 +196,19 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-3 py-10 text-center text-sm text-slate-500">
-                                No sales match that filter yet.
+                            <td colspan="8">
+                                <x-empty-state
+                                    icon="shopping-cart"
+                                    title="No sales match that filter"
+                                    description="Clear the filters, or ring up a new sale at the till."
+                                >
+                                    <x-slot name="actions">
+                                        <x-link-button :href="route('sales.create')">
+                                            <x-icon name="plus" class="h-4 w-4" />
+                                            New sale
+                                        </x-link-button>
+                                    </x-slot>
+                                </x-empty-state>
                             </td>
                         </tr>
                     @endforelse

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Debtors aging report">
     <x-page-header
         title="Debtors aging report"
         description="What each customer still owes, grouped by how long the debt has been outstanding."

@@ -168,12 +168,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-3 py-10 text-center text-sm text-slate-500">
-                                @if ($search !== '')
-                                    No suppliers match "{{ $search }}".
-                                @else
-                                    No suppliers yet. Add the first one to link it to your products.
-                                @endif
+                            <td colspan="5">
+                                <x-empty-state
+                                    icon="truck"
+                                    :title="$search !== '' ? 'No suppliers match your search' : 'No suppliers yet'"
+                                    :description="$search !== '' ? 'Try a different name, phone or email.' : 'Add the first supplier to link it to your products.'"
+                                />
                             </td>
                         </tr>
                     @endforelse

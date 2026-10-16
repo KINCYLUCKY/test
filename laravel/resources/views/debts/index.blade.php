@@ -183,8 +183,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-3 py-10 text-center text-sm text-slate-500">
-                                No debts match that filter.
+                            <td colspan="8">
+                                <x-empty-state
+                                    icon="banknotes"
+                                    title="No debts match that filter"
+                                    description="Nothing is owed for the filter you chose. Well done."
+                                />
                             </td>
                         </tr>
                     @endforelse

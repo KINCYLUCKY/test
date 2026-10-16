@@ -309,8 +309,12 @@
                             </tr>
                         @empty
                             <tr class="border-t border-slate-100">
-                                <td colspan="{{ $filters['trashed'] ? 9 : 10 }}" class="px-4 py-12 text-center text-sm text-slate-500">
-                                    No products match these filters.
+                                <td colspan="{{ $filters['trashed'] ? 9 : 10 }}">
+                                    <x-empty-state
+                                        icon="cube"
+                                        title="No products here yet"
+                                        description="Add your first product, or change the filters above to see more."
+                                    />
                                 </td>
                             </tr>
                         @endforelse

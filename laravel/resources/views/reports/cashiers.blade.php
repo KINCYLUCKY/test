@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Sales by cashier">
     <x-page-header
         title="Sales by cashier"
         :description="'Who rang up what, from '.$filters['from'].' to '.$filters['to'].'.'"
@@ -62,7 +62,8 @@
 
     {{-- The chart ----------------------------------------------------------- --}}
     <x-card class="mb-6" title="Takings per cashier" description="Total sales each person rang up.">
-        <div class="h-72">
+        <div class="relative h-72">
+            <x-skeleton variant="chart" data-chart-skeleton class="absolute inset-0" />
             <canvas id="cashierChart" role="img" aria-label="Bar chart of total sales by cashier"></canvas>
         </div>
     </x-card>

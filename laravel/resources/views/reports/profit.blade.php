@@ -1,6 +1,6 @@
-<x-app-layout>
+<x-app-layout title="Profit & margin report">
     <x-page-header
-        title="Profit &amp; margin report"
+        title="Profit & margin report"
         :description="'Revenue, cost and profit from '.$filters['from'].' to '.$filters['to'].'.'"
     >
         <x-slot name="actions">
@@ -79,7 +79,8 @@
 
     {{-- The chart ----------------------------------------------------------- --}}
     <x-card class="mb-6" title="Top 10 products by profit" description="Where this period's profit actually came from.">
-        <div class="h-80">
+        <div class="relative h-80">
+            <x-skeleton variant="chart" data-chart-skeleton class="absolute inset-0" />
             <canvas id="topProfitChart" role="img" aria-label="Horizontal bar chart of the ten most profitable products"></canvas>
         </div>
     </x-card>

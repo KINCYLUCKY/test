@@ -5,7 +5,19 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? config('app.name', 'Balsheet') }}</title>
+        @php
+            // Pages may pass their own title. When they do not, one is worked
+            // out from the route name: "products.index" becomes "Products".
+            $appName = config('app.name', 'Balsheet');
+            $routeName = request()->route()?->getName() ?? '';
+            $pageTitle = $title ?? ($routeName !== '' ? Str::headline(Str::before($routeName, '.')) : $appName);
+        @endphp
+
+        <title>{{ $pageTitle === $appName ? $appName : $pageTitle.' — '.$appName }}</title>
+
+        <!-- Branding -->
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -15,6 +27,10 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="h-full bg-slate-100 font-sans text-slate-800 antialiased">
+        {{-- A thin bar that sweeps across the top while the next page loads, so
+             a slow report never looks like a dead click. --}}
+        <div id="navigation-progress" aria-hidden="true"></div>
+
         {{-- Alpine holds the mobile drawer state for the whole page. --}}
         <div x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
             {{-- Mobile drawer: only present below the lg breakpoint --}}
@@ -121,6 +137,10 @@
                 </main>
             </div>
         </div>
+
+        {{-- The shared "are you sure?" dialog. Any form, link or button with a
+             data-confirm attribute opens it instead of the browser's own popup. --}}
+        <x-confirm-modal />
 
         {{-- Page specific scripts. Used by the dashboard for Chart.js. --}}
         @stack('scripts')

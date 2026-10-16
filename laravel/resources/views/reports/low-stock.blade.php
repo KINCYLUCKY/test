@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Inventory report">
     <x-page-header
         title="Inventory report"
         description="What is on the shelf, what it cost, and what is running out."
@@ -62,7 +62,8 @@
 
     {{-- The chart ----------------------------------------------------------- --}}
     <x-card class="mb-6" title="Stock value by category" description="What is tied up in stock, at buying price.">
-        <div class="h-72">
+        <div class="relative h-72">
+            <x-skeleton variant="chart" data-chart-skeleton class="absolute inset-0" />
             <canvas id="stockValueChart" role="img" aria-label="Bar chart of stock value at buying price, by category"></canvas>
         </div>
     </x-card>
@@ -70,7 +71,11 @@
     {{-- The detail ---------------------------------------------------------- --}}
     <x-card title="Products" description="Out-of-stock and low-stock items are listed first and highlighted.">
         @if (count($rows) === 0)
-            <p class="text-sm text-slate-500">No products match these filters.</p>
+            <x-empty-state
+                icon="archive-box"
+                title="No products match these filters"
+                description="Try widening the category or status filter to see more."
+            />
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">

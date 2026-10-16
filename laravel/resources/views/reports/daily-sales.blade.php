@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Daily sales report">
     <x-page-header
         title="Daily sales report"
         :description="'Takings from '.$rows[0]['label'].' to '.end($rows)['label'].'.'"
@@ -65,13 +65,15 @@
     {{-- The charts ---------------------------------------------------------- --}}
     <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <x-card class="lg:col-span-2" title="Sales per day" description="Gross takings for every day in the range.">
-            <div class="h-72">
+            <div class="relative h-72">
+                <x-skeleton variant="chart" data-chart-skeleton class="absolute inset-0" />
                 <canvas id="dailySalesChart" role="img" aria-label="Bar chart of gross sales for each day in the range"></canvas>
             </div>
         </x-card>
 
         <x-card title="How customers paid" description="Share of takings by payment method.">
-            <div class="h-72">
+            <div class="relative h-72">
+                <x-skeleton variant="chart" data-chart-skeleton class="absolute inset-0" />
                 <canvas id="paymentChart" role="img" aria-label="Doughnut chart of takings by payment method"></canvas>
             </div>
         </x-card>

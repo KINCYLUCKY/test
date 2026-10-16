@@ -41,7 +41,8 @@
     {{-- Row 2: the two trends. --}}
     <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <x-card title="Sales, last 7 days" description="Total taken each day.">
-            <div class="h-64">
+            <div class="relative h-64">
+                <x-skeleton variant="chart" data-chart-skeleton class="absolute inset-0" />
                 <canvas
                     id="salesTrendChart"
                     role="img"
@@ -51,7 +52,8 @@
         </x-card>
 
         <x-card title="Profit, last 30 days" description="Gross profit after the cost of goods.">
-            <div class="h-64">
+            <div class="relative h-64">
+                <x-skeleton variant="chart" data-chart-skeleton class="absolute inset-0" />
                 <canvas
                     id="profitTrendChart"
                     role="img"
@@ -118,8 +120,12 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-6 text-center text-sm text-slate-500">
-                                    Nothing is running low. Every product is above its reorder level.
+                                <td colspan="4">
+                                    <x-empty-state
+                                        icon="check"
+                                        title="Every shelf is healthy"
+                                        description="Nothing is running low. Every product is above its alert level."
+                                    />
                                 </td>
                             </tr>
                         @endforelse
@@ -182,8 +188,12 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-6 text-center text-sm text-slate-500">
-                                    No sales yet. They will appear here as soon as the till starts ringing.
+                                <td colspan="5">
+                                    <x-empty-state
+                                        icon="shopping-cart"
+                                        title="No sales yet"
+                                        description="They will appear here as soon as the till starts ringing."
+                                    />
                                 </td>
                             </tr>
                         @endforelse
@@ -217,8 +227,12 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="py-6 text-center text-sm text-slate-500">
-                                    No sales recorded this month yet.
+                                <td colspan="3">
+                                    <x-empty-state
+                                        icon="chart-bar"
+                                        title="Nothing sold this month yet"
+                                        description="Top products will be ranked here once sales come in."
+                                    />
                                 </td>
                             </tr>
                         @endforelse

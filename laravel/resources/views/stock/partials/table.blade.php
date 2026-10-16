@@ -59,8 +59,12 @@
                 </tr>
             @empty
                 <tr class="border-t border-slate-100">
-                    <td colspan="{{ $columns }}" class="px-4 py-12 text-center text-sm text-slate-500">
-                        No stock movements match these filters.
+                    <td colspan="{{ $columns }}">
+                        <x-empty-state
+                            icon="archive-box"
+                            title="No stock movements"
+                            description="Every movement you record will be listed here, newest first."
+                        />
                     </td>
                 </tr>
             @endforelse

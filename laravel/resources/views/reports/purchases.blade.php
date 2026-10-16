@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Purchases by supplier">
     <x-page-header
         title="Purchases by supplier"
         :description="'Stock received from '.$filters['from'].' to '.$filters['to'].'.'"
@@ -61,7 +61,8 @@
 
     {{-- The chart ----------------------------------------------------------- --}}
     <x-card class="mb-6" title="Top suppliers by value" description="Where the buying money went.">
-        <div class="h-80">
+        <div class="relative h-80">
+            <x-skeleton variant="chart" data-chart-skeleton class="absolute inset-0" />
             <canvas id="supplierChart" role="img" aria-label="Horizontal bar chart of purchases by supplier"></canvas>
         </div>
     </x-card>
